@@ -51,16 +51,17 @@
     }
 
     /* Clips the square white background off the round logo */
-    .school-logo {
-      width: 118px;
-      height: 118px;
-      border-radius: 50%;
-      object-fit: cover;
-      object-position: center;
-      clip-path: circle(48% at 50% 50%);
-      display: block;
-      flex-shrink: 0;
-    }
+   .school-logo {
+  width: 118px;
+  height: 118px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.28); /* Zooms past the white padding */
+  clip-path: circle(36% at 50% 50%);
+  display: block;
+  flex-shrink: 0;
+}
 
     .partner-badge {
       text-align: left;
