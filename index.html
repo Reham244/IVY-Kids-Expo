@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IVY Kids Expo Check-in</title>
+  <style>
+    :root {
+      --ivy-blue: #0c3c6c;
+      --ivy-blue-dark: #082b4d;
+      --ivy-gold: #f2b705;
+      --ivy-gold-hover: #d9a404;
+      --white: #ffffff;
+      --text-muted: #dbe6f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f4f6f9;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      padding: 20px 12px 32px;
+    }
+
+    .card-container {
+      background-color: var(--ivy-blue);
+      color: var(--white);
+      width: 100%;
+      max-width: 460px;
+      border-radius: 14px;
+      padding: 28px 24px 26px;
+      box-shadow: 0 10px 28px rgba(12, 60, 108, 0.25);
+    }
+
+    /* Header */
+    .header-logos {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      gap: 12px;
+    }
+
+    .school-logo {
+      width: 118px;
+      height: auto;
+      border-radius: 50%;
+    }
+
+    .partner-badge {
+      text-align: left;
+      color: var(--white);
+      line-height: 1.15;
+    }
+
+    .partner-badge .harmony-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .partner-badge .harmony-title span {
+      color: #ff4d4d;
+    }
+
+    .partner-badge .harmony-sub {
+      font-size: 10px;
+      letter-spacing: 0.8px;
+      opacity: 0.9;
+    }
+
+    /* Headings */
+    h1 {
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--white);
+      margin-bottom: 14px;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .required-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    /* Form */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--white);
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 12px;
+      border: none;
+      border-radius: 2px;
+      font-size: 14px;
+      color: #333;
+      background-color: var(--white);
+      outline: none;
+    }
+
+    input:focus {
+      box-shadow: 0 0 0 2px var(--ivy-gold);
+    }
+
+    input::placeholder {
+      color: #8c96a0;
+      font-size: 13px;
+    }
+
+    .submit-btn {
+      display: block;
+      width: 170px;
+      margin: 24px auto 18px;
+      padding: 12px 24px;
+      background-color: var(--ivy-gold);
+      color: #1f2937;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .submit-btn:hover {
+      background-color: var(--ivy-gold-hover);
+    }
+
+    .submit-btn:active {
+      transform: scale(0.98);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .disclaimer {
+      font-size: 11px;
+      text-align: center;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    .footer-brand {
+      margin-top: 14px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ivy-blue);
+      text-align: center;
+    }
+
+    /* Popup Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 43, 77, 0.85);
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--white);
+      color: var(--ivy-blue);
+      width: 100%;
+      max-width: 420px;
+      border-radius: 16px;
+      padding: 26px 20px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+      border-top: 6px solid var(--ivy-gold);
+    }
+
+    .modal-box h2 {
+      font-size: 20px;
+      margin-bottom: 6px;
+    }
+
+    .modal-box p.modal-sub {
+      font-size: 14px;
+      color: #4b5563;
+      margin-bottom: 20px;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .reward-card {
+      perspective: 800px;
+      height: 135px;
+      cursor: pointer;
+    }
+
+    .reward-card.disabled {
+      pointer-events: none;
+      opacity: 0.55;
+    }
+
+    .reward-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+    }
+
+    .reward-card.flipped .reward-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      font-weight: 700;
+    }
+
+    .card-front {
+      background: linear-gradient(135deg, var(--ivy-blue), #165694);
+      color: var(--ivy-gold);
+      border: 2px solid var(--ivy-gold);
+      font-size: 28px;
+    }
+
+    .card-front span {
+      font-size: 11px;
+      color: var(--white);
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    .card-back {
+      background: #fff9e6;
+      color: var(--ivy-blue);
+      border: 2px solid var(--ivy-gold);
+      transform: rotateY(180deg);
+      font-size: 11px;
+      line-height: 1.25;
+      text-align: center;
+    }
+
+    .card-back .big-pct {
+      font-size: 19px;
+      color: #b45309;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .card-back .emoji-row {
+      font-size: 18px;
+      margin-top: 4px;
+    }
+
+    .result-message {
+      display: none;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--ivy-blue-dark);
+      line-height: 1.5;
+    }
+
+    .result-message.show {
+      display: block;
+    }
+
+    .close-btn {
+      margin-top: 16px;
+      padding: 9px 22px;
+      background: var(--ivy-blue);
+      color: var(--white);
+      border: none;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .close-btn.show {
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card-container">
+    <div class="header-logos">
+      <img src="logo.png" alt="IVY International Schools" class="school-logo" />
+      <div class="partner-badge">
+        <div class="harmony-title"><span>H</span>ARMONY</div>
+        <div class="harmony-sub">PARTNER SCHOOL</div>
+      </div>
+    </div>
+
+    <h1>IVY Kids Expo Check-in</h1>
+    <p class="subtitle">Welcome to IVY. Please enter your details to check in.</p>
+    <p class="required-note">* Required fields</p>
+
+    <form id="checkInForm">
+      <div class="form-group">
+        <label for="childName">Child's Full Name *</label>
+        <input type="text" id="childName" placeholder="Enter your child's full name" required />
+      </div>
+
+      <div class="form-group">
+        <label for="parentName">Parent's Full Name *</label>
+        <input type="text" id="parentName" placeholder="Enter your full name" required />
+      </div>
+
+      <div class="form-group">
+        <label for="parentEmail">Parent Email *</label>
+        <input type="email" id="parentEmail" placeholder="Enter your email address" required />
+      </div>
+
+      <div class="form-group">
+        <label for="telephone">Telephone *</label>
+        <input type="tel" id="telephone" placeholder="Enter your telephone number" required />
+      </div>
+
+      <div class="form-group">
+        <label for="nurseryName">Nursery Name</label>
+        <input type="text" id="nurseryName" placeholder="Enter the nursery's name, if applicable" />
+      </div>
+
+      <button type="submit" class="submit-btn" id="submitBtn">Submit</button>
