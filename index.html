@@ -50,10 +50,16 @@
       gap: 12px;
     }
 
+    /* Clips the square white background off the round logo */
     .school-logo {
       width: 118px;
-      height: auto;
+      height: 118px;
       border-radius: 50%;
+      object-fit: cover;
+      object-position: center;
+      clip-path: circle(48% at 50% 50%);
+      display: block;
+      flex-shrink: 0;
     }
 
     .partner-badge {
@@ -133,6 +139,18 @@
     input::placeholder {
       color: #8c96a0;
       font-size: 13px;
+    }
+
+    .error-banner {
+      display: none;
+      background: rgba(255, 77, 77, 0.18);
+      border: 1px solid #ff6b6b;
+      color: #ffe0e0;
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      text-align: center;
     }
 
     .submit-btn {
@@ -344,7 +362,9 @@
     <p class="subtitle">Welcome to IVY. Please enter your details to check in.</p>
     <p class="required-note">* Required fields</p>
 
-    <form id="checkInForm">
+    <div class="error-banner" id="errorBanner"></div>
+
+    <form id="checkInForm" onsubmit="return false;">
       <div class="form-group">
         <label for="childName">Child's Full Name *</label>
         <input type="text" id="childName" placeholder="Enter your child's full name" required />
@@ -370,4 +390,157 @@
         <input type="text" id="nurseryName" placeholder="Enter the nursery's name, if applicable" />
       </div>
 
-      <button type="submit" class="submit-btn" id="submitBtn">Submit</button>
+      <button type="button" class="submit-btn" id="submitBtn" onclick="handleSubmit()">Submit</button>
+    </form>
+
+    <p class="disclaimer">
+      Your details will be used to record your attendance and contact you about IVY Kids Expo.
+    </p>
+  </div>
+
+  <div class="footer-brand">IVY International Schools</div>
+
+  <!-- Discount Card Popup -->
+  <div class="modal-overlay" id="rewardModal">
+    <div class="modal-box">
+      <h2>🎉 Thank You for Registering!</h2>
+      <p class="modal-sub">Pick a card below to reveal your special Expo gift:</p>
+
+      <div class="cards-grid" id="cardsGrid">
+        <div class="reward-card" onclick="pickCard(this)">
+          <div class="reward-card-inner">
+            <div class="card-face card-front">?<br /><span>Card 1</span></div>
+            <div class="card-face card-back">
+              <span class="big-pct">10% OFF</span>
+              Tuition Fees<br />+ Admission Cashback
+              <div class="emoji-row">💸🎉</div>
+            </div>
+          </div>
+        </div>
+        <div class="reward-card" onclick="pickCard(this)">
+          <div class="reward-card-inner">
+            <div class="card-face card-front">?<br /><span>Card 2</span></div>
+            <div class="card-face card-back">
+              <span class="big-pct">10% OFF</span>
+              Tuition Fees<br />+ Admission Cashback
+              <div class="emoji-row">💸🎉</div>
+            </div>
+          </div>
+        </div>
+        <div class="reward-card" onclick="pickCard(this)">
+          <div class="reward-card-inner">
+            <div class="card-face card-front">?<br /><span>Card 3</span></div>
+            <div class="card-face card-back">
+              <span class="big-pct">10% OFF</span>
+              Tuition Fees<br />+ Admission Cashback
+              <div class="emoji-row">💸🎉</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="result-message" id="resultMessage"></div>
+      <button type="button" class="close-btn" id="closeBtn" onclick="closeModal()">Done</button>
+    </div>
+  </div>
+
+  <script>
+    // 1. PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW (ends in /exec):
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwZreGPCXoM-w2omkQIDvc7YoDk3ogq7lvJkgA7rLuqaHf9EWMvwcvreCyiyn7l7j5lHw/exec";
+
+    // 2. DISCOUNT MESSAGE (Saved to Sheet + Shown in Popup):
+    const DISCOUNT_TITLE = "10% off tuition fees + admission fees cashback";
+    const DISCOUNT_MESSAGE =
+      "<strong>🎉 Congratulations! You won:</strong><br>💸 <strong>10% off on tuition fees</strong><br>+ <strong>Admission fees cashback!</strong> 🎉<br><br>Please show a screenshot of this message at the IVY booth to claim your offer.";
+
+    let cardPicked = false;
+
+    function handleSubmit() {
+      const errorBanner = document.getElementById("errorBanner");
+      errorBanner.style.display = "none";
+
+      const childName = document.getElementById("childName").value.trim();
+      const parentName = document.getElementById("parentName").value.trim();
+      const parentEmail = document.getElementById("parentEmail").value.trim();
+      const telephone = document.getElementById("telephone").value.trim();
+      const nurseryName = document.getElementById("nurseryName").value.trim();
+
+      if (!childName || !parentName || !parentEmail || !telephone) {
+        errorBanner.textContent = "Please fill in all required fields marked with *.";
+        errorBanner.style.display = "block";
+        return;
+      }
+
+      const submitBtn = document.getElementById("submitBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting...";
+
+      const formData = new URLSearchParams({
+        childName: childName,
+        parentName: parentName,
+        parentEmail: parentEmail,
+        telephone: telephone,
+        nurseryName: nurseryName,
+        discount: DISCOUNT_TITLE
+      });
+
+      if (SCRIPT_URL && SCRIPT_URL.startsWith("https://script.google.com/")) {
+        fetch(SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          body: formData
+        })
+          .then(() => {
+            showPopup();
+          })
+          .catch((err) => {
+            console.error("Sheet submission error:", err);
+            showPopup();
+          });
+      } else {
+        // Test mode (opens popup even if SCRIPT_URL isn't pasted yet)
+        showPopup();
+      }
+    }
+
+    function showPopup() {
+      const submitBtn = document.getElementById("submitBtn");
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Submit";
+      cardPicked = false;
+      document.getElementById("rewardModal").classList.add("active");
+    }
+
+    function pickCard(selectedCard) {
+      if (cardPicked) return;
+      cardPicked = true;
+
+      const allCards = document.querySelectorAll(".reward-card");
+      selectedCard.classList.add("flipped");
+
+      allCards.forEach((card) => {
+        if (card !== selectedCard) {
+          card.classList.add("disabled");
+        }
+      });
+
+      setTimeout(() => {
+        const msg = document.getElementById("resultMessage");
+        msg.innerHTML = DISCOUNT_MESSAGE;
+        msg.classList.add("show");
+        document.getElementById("closeBtn").classList.add("show");
+      }, 400);
+    }
+
+    function closeModal() {
+      document.getElementById("rewardModal").classList.remove("active");
+      document.getElementById("checkInForm").reset();
+      document.querySelectorAll(".reward-card").forEach((card) => {
+        card.classList.remove("flipped", "disabled");
+      });
+      document.getElementById("resultMessage").classList.remove("show");
+      document.getElementById("closeBtn").classList.remove("show");
+    }
+  </script>
+</body>
+</html>
